@@ -20,7 +20,6 @@ body {
     align-items: center;
 }
 
-/* CARD */
 .container {
     background: white;
     width: 100%;
@@ -29,17 +28,10 @@ body {
     border-radius: 24px;
     box-shadow: 0 20px 40px rgba(0,0,0,0.15);
     text-align: center;
-    position: relative;
 }
 
-.page {
-    display: none;
-    animation: fadeIn 0.6s ease;
-}
-
-.active {
-    display: block;
-}
+.page { display: none; animation: fadeIn 0.6s ease; }
+.active { display: block; }
 
 h1 {
     font-size: clamp(2rem, 4vw, 2.6rem);
@@ -53,7 +45,6 @@ input {
     font-size: 1rem;
     border-radius: 30px;
     border: 1px solid #ddd;
-    outline: none;
 }
 
 button {
@@ -63,23 +54,10 @@ button {
     border: none;
     cursor: pointer;
     margin: 12px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 14px rgba(0,0,0,0.2);
-}
-
-.yes {
-    background: #ff4d6d;
-    color: white;
-}
-
-.no {
-    background: #555;
-    color: white;
-}
+.yes { background: #ff4d6d; color: white; }
+.no  { background: #555; color: white; }
 
 img {
     max-width: 260px;
@@ -87,7 +65,6 @@ img {
     margin-top: 20px;
 }
 
-/* HEARTS */
 .heart {
     position: fixed;
     bottom: 0;
@@ -96,7 +73,6 @@ img {
     pointer-events: none;
 }
 
-/* ERROR PAGE */
 .error {
     background: black;
     color: red;
@@ -105,7 +81,6 @@ img {
 }
 
 @keyframes floatUp {
-    from { transform: translateY(0); opacity: 1; }
     to { transform: translateY(-120vh); opacity: 0; }
 }
 
@@ -114,7 +89,6 @@ img {
     to { opacity: 1; transform: scale(1); }
 }
 
-/* MOBILE TWEAKS */
 @media (max-width: 480px) {
     .container {
         border-radius: 0;
@@ -130,60 +104,68 @@ img {
 
 <!-- 🎵 MUSIC -->
 <audio id="music" loop>
-    <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_7c7f0d4e1c.mp3" type="audio/mpeg">
+    <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_7c7f0d4e1c.mp3">
 </audio>
 
 <div class="container">
 
-    <!-- HOME -->
-    <div class="page active" id="home">
-        <h1>💖 WILL YOU BE MY VALENTINE? 💖</h1>
+<!-- HOME -->
+<div class="page active" id="home">
+    <h1>💖 BARKHA BABYYYYY 😘</h1>
+    <h2>WILL YOU BE MY VALENTINE? 💖</h2>
+    <br><br>
+    <button class="yes" onclick="yesClicked()">Yes</button>
+    <button class="no" onclick="showPage('errorPage')">No</button>
+</div>
 
-        <input id="nameInput" placeholder="Your Name ❤️">
-        <br><br>
+<!-- YES PAGE -->
+<div class="page" id="yesPage">
+    <h1 id="loveText"></h1>
+    <h2 id ="sendKiss"></h2>
 
-        <button class="yes" onclick="yesClicked()">Yes</button>
-        <button class="no" onclick="showPage('errorPage')">No</button>
-    </div>
+    <!-- CAMERA -->
+    <input
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onchange="capturePhoto(event)"
+    >
 
-    <!-- YES PAGE -->
-    <div class="page" id="yesPage">
-        <h1 id="loveText"></h1>
+    <br>
+    <img id="photo" style="display:none">
 
-        <input type="file" accept="image/*" onchange="loadPhoto(event)">
-        <br>
-        <img id="photo">
+    <br><br>
+    <button onclick="sendMail()">💌 Send via Email</button>
+</div>
 
-        <br><br>
-        <button onclick="shareLove()">💌 Share This</button>
-    </div>
-
-    <!-- ERROR PAGE -->
-    <div class="page error" id="errorPage">
-        <h1>⚠️ ERROR 69 ⚠️<br>PLEASE TRY AGAIN.</h1>
-        <button onclick="goHome()">Try Again</button>
-    </div>
+<!-- ERROR PAGE -->
+<div class="page error" id="errorPage">
+    <h1>⚠️ ERROR 69 ⚠️ </h1>
+    <h2>What the fuck BRAKHA 😠<br>Say Yes.</h2>
+    <button onclick="goHome()">Try Again</button>
+</div>
 
 </div>
 
 <script>
 const music = document.getElementById("music");
+let imageData = "";
 
-/* mobile-safe music start */
 document.body.addEventListener("click", () => {
     music.play().catch(()=>{});
 }, { once: true });
 
 function yesClicked() {
     explodeHearts();
-    const name = document.getElementById("nameInput").value || "You";
     document.getElementById("loveText").innerText =
-        `❤️ Barkha ❤️ ${name}\nI LOVE YOU SO MUCH ❤️`;
+        `\n ❤️ I LOVE YOU SO MUCH BABYYYY  ❤️`;
+    document.getElementById("sendKiss").innerText = 
+        `\n Now send me a kiss 💋`;
     showPage("yesPage");
 }
 
 function explodeHearts() {
-    for (let i = 0; i < 45; i++) {
+    for (let i = 0; i < 40; i++) {
         const h = document.createElement("div");
         h.className = "heart";
         h.innerHTML = "💖";
@@ -194,22 +176,36 @@ function explodeHearts() {
     }
 }
 
-function loadPhoto(e) {
-    document.getElementById("photo").src =
-        URL.createObjectURL(e.target.files[0]);
+function capturePhoto(e) {
+    const file = e.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = () => {
+        imageData = reader.result;
+        const img = document.getElementById("photo");
+        img.src = imageData;
+        img.style.display = "block";
+    };
+
+    reader.readAsDataURL(file);
 }
 
-function shareLove() {
-    const text = "💖 Barkha just asked me to be her Valentine 😍";
-    if (navigator.share) {
-        navigator.share({
-            title: "Valentine 💖",
-            text,
-            url: location.href
-        });
-    } else {
-        alert("Copy & share this link 💌\n" + location.href);
-    }
+function sendMail() {
+    const name = document.getElementById("nameInput").value || "You";
+    const subject = encodeURIComponent("💖 Valentine from Barkha");
+    const body = encodeURIComponent(
+`Hey ${name} ❤️
+
+I said YES to being your Valentine 💖
+
+Here's our picture:
+${imageData}
+
+Love,
+Barkha 💕`
+    );
+
+    window.location.href = `mailto:?subject=${subject}&body=${body}`;
 }
 
 function showPage(id) {
